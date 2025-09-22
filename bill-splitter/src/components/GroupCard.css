@@ -1,0 +1,83 @@
+.group-card {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 18px 20px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.group-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.group-card h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #8b9dfd;
+  letter-spacing: 0.3px;
+}
+
+.group-card p {
+  margin: 0;
+  font-size: 14px;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.group-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.group-card .delete-btn {
+  margin-top: 8px;
+  background: transparent;
+  border: 1px solid #ff4d4f;
+  color: #ff4d4f;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.group-card .delete-btn:hover {
+  background: rgba(255, 77, 79, 0.15);
+  box-shadow: 0 0 10px rgba(255, 77, 79, 0.25);
+}
+
+.group-card .delete-btn:active {
+  transform: scale(0.96);
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .group-card {
+    padding: 14px 16px;
+    gap: 6px;
+  }
+
+  .group-card h3 {
+    font-size: 16px;
+  }
+
+  .group-card p {
+    font-size: 13px;
+  }
+
+  .group-card .delete-btn {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+}
