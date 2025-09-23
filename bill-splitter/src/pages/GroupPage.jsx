@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { db } from "../firebase";
-import { doc, onSnapshot, updateDoc, arrayRemove } from "firebase/firestore";
+import { doc, onSnapshot, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import ExpenseForm from "../components/ExpenseForm";
 import "./GroupPage.css";
 
@@ -11,12 +11,21 @@ function GroupPage() {
   const [loading, setLoading] = useState(true);
   const [settlements, setSettlements] = useState([]);
 
+  const [singlePayer, setSinglePayer] = useState("");
+  const [singleReceiver, setSingleReceiver] = useState("");
+  const [singleAmount, setSingleAmount] = useState("");
+
   useEffect(() => {
     const docRef = doc(db, "groups", id);
     const unsub = onSnapshot(docRef, (snapshot) => {
       const data = snapshot.data();
       setGroup(data);
       setLoading(false);
+
+      if (data && data.members && data.members.length > 0) {
+        setSinglePayer(data.members[0]);
+        setSingleReceiver(data.members[0]);
+      }
     });
 
     return () => unsub();
@@ -31,11 +40,8 @@ function GroupPage() {
     (group.expenses || []).forEach((exp) => {
       const splitAmount = Number(exp.amount) / exp.split.length;
       exp.split.forEach((member) => {
-        if (member === exp.payer) {
-          bal[member] += Number(exp.amount) - splitAmount;
-        } else {
-          bal[member] -= splitAmount;
-        }
+        if (member === exp.payer) bal[member] += Number(exp.amount) - splitAmount;
+        else bal[member] -= splitAmount;
       });
     });
 
@@ -73,6 +79,27 @@ function GroupPage() {
     await updateDoc(ref, {
       expenses: arrayRemove(expense),
     });
+  };
+
+  const handleSingleExpenseSubmit = async (e) => {
+    e.preventDefault();
+    if (!singlePayer || !singleReceiver || !singleAmount) return alert("Fill all fields");
+
+    const singleExp = {
+      title: `Extra for ${singleReceiver}`,
+      amount: Number(singleAmount),
+      payer: singlePayer,
+      split: [singleReceiver],
+    };
+
+    const ref = doc(db, "groups", id);
+    try {
+      await updateDoc(ref, { expenses: arrayUnion(singleExp) });
+      setSingleAmount("");
+    } catch (err) {
+      console.error("Failed to add single expense:", err);
+      alert("Failed to add expense. Try again.");
+    }
   };
 
   if (loading) return <p className="loading">Loading group...</p>;
@@ -143,6 +170,43 @@ function GroupPage() {
           ) : (
             <p className="muted">No settlements yet.</p>
           )}
+        </div>
+
+        <div className="single-expense-section">
+          <h3>Single Member Expense</h3>
+          <form onSubmit={handleSingleExpenseSubmit} className="single-expense-form">
+            <label>
+              Paid By:
+              <select value={singlePayer} onChange={(e) => setSinglePayer(e.target.value)}>
+                {group.members.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              For:
+              <select value={singleReceiver} onChange={(e) => setSingleReceiver(e.target.value)}>
+                {group.members.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <input
+              type="number"
+              placeholder="Amount"
+              value={singleAmount}
+              onChange={(e) => setSingleAmount(e.target.value)}
+              required
+            />
+
+            <button className="btn">Add Expense</button>
+          </form>
         </div>
       </div>
 
